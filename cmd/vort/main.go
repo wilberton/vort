@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,12 +14,15 @@ import (
 )
 
 func main() {
-	if len(os.Args) < 2 {
-		fmt.Println("Usage: vort <file.ts|dir>")
+	minify := flag.Bool("minify", false, "Emit minified JavaScript")
+	flag.Parse()
+
+	if flag.NArg() < 1 {
+		fmt.Println("Usage: vort [--minify] <file.ts|dir>")
 		os.Exit(1)
 	}
 
-	path := os.Args[1]
+	path := flag.Arg(0)
 	info, err := os.Stat(path)
 	if err != nil {
 		fmt.Printf("Error accessing path: %v\n", err)
@@ -51,7 +55,7 @@ func main() {
 
 	hasErrors := false
 	for _, file := range files {
-		if !processFile(file) {
+		if !processFile(file, *minify) {
 			hasErrors = true
 		}
 	}
@@ -61,7 +65,7 @@ func main() {
 	}
 }
 
-func processFile(filename string) bool {
+func processFile(filename string, minify bool) bool {
 	content, err := os.ReadFile(filename)
 	if err != nil {
 		fmt.Printf("Error reading file %s: %v\n", filename, err)
@@ -104,6 +108,16 @@ func processFile(filename string) bool {
 
 	e := emitter.New()
 	output := e.Emit(program)
+
+	if minify {
+		minified := emitter.Minify(output)
+		ratio := 0.0
+		if len(output) > 0 {
+			ratio = 100.0 * float64(len(minified)) / float64(len(output))
+		}
+		fmt.Fprintf(os.Stderr, "[minify] %s: %dB -> %dB (%.2f%%)\n", filename, len(output), len(minified), ratio)
+		output = minified
+	}
 
 	fmt.Println(output)
 	return true

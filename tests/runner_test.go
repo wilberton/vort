@@ -223,6 +223,12 @@ func runTestFile(t *testing.T, path string) TestResult {
 		}
 		e := emitter.New()
 		jsCode := e.Emit(program)
+		minified := emitter.Minify(jsCode)
+		minRatio := 0.0
+		if len(jsCode) > 0 {
+			minRatio = 100.0 * float64(len(minified)) / float64(len(jsCode))
+		}
+		fmt.Printf("  - Size: %dB -> %dB (%.2f%%)\n", len(jsCode), len(minified), minRatio)
 		
 		cmd := exec.Command("node", "-e", jsCode)
 		output, err := cmd.CombinedOutput()
@@ -235,6 +241,19 @@ func runTestFile(t *testing.T, path string) TestResult {
 			return TestResult{Path: path, Passed: false, FailureType: "runtime"}
 		} else {
 			fmt.Printf("  ✓ Runtime: PASS\n")
+		}
+
+		cmdMin := exec.Command("node", "-e", minified)
+		outputMin, errMin := cmdMin.CombinedOutput()
+		if errMin != nil {
+			fmt.Printf("  ✗ Runtime (minified): FAIL\n")
+			fmt.Printf("    - Error: %v\n", errMin)
+			if len(outputMin) > 0 {
+				fmt.Printf("    - Output: %s\n", string(outputMin))
+			}
+			return TestResult{Path: path, Passed: false, FailureType: "runtime"}
+		} else {
+			fmt.Printf("  ✓ Runtime (minified): PASS\n")
 		}
 	}
 
