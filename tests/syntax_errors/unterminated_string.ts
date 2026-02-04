@@ -1,0 +1,2 @@
+let s = "unterminated
+// ERROR: Unterminated string literal

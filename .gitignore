@@ -1,0 +1,29 @@
+# Go build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go cache / tooling
+/bin/
+/dist/
+/vendor/
+/coverage/
+/coverage.*
+
+# Local build outputs
+/vort
+/vort.exe
+
+# Node / JS (for test runner)
+node_modules/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
